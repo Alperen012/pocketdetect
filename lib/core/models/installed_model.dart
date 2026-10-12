@@ -34,15 +34,29 @@ class InstalledModel {
   /// Id of the bundled model; always present in the library.
   static const String builtInId = 'builtin';
 
-  static const String builtInAssetPath = 'assets/models/yolo26n_int8.tflite';
+  /// Input sizes the bundled model is exported at (one asset per size, see
+  /// `tools/export_yolo26_tflite.py`). Each matches a `ResolutionProfile`, so
+  /// choosing a profile really changes the amount of work per inference.
+  static const List<int> builtInSizes = <int>[320, 416, 640, 832];
+  static const int builtInDefaultSize = 640;
+
+  static String builtInAssetFor(int size) =>
+      'assets/models/yolo26n_int8_$size.tflite';
+
+  /// The bundled variant to run for a profile of [size]; unknown sizes get
+  /// the default variant.
+  static int builtInVariantFor(int size) =>
+      builtInSizes.contains(size) ? size : builtInDefaultSize;
+
+  static final String builtInAssetPath = builtInAssetFor(builtInDefaultSize);
 
   static final InstalledModel builtIn = InstalledModel(
     id: builtInId,
     name: 'YOLO26 Nano (INT8)',
     origin: InstalledModelOrigin.builtIn,
     assetPath: builtInAssetPath,
-    inputWidth: 832,
-    inputHeight: 832,
+    inputWidth: builtInDefaultSize,
+    inputHeight: builtInDefaultSize,
     classCount: 80,
     quantType: 'INT8',
     usesCocoLabels: true,

@@ -68,6 +68,22 @@ class DetectionService extends ChangeNotifier {
     await _loadModel(model);
   }
 
+  /// Input size of the bundled-model variant that is (or will be) loaded.
+  int _builtInSize = InstalledModel.builtInDefaultSize;
+
+  /// The bundled model ships one export per resolution profile. When the
+  /// active model is the bundled one and [profile] wants a different variant,
+  /// swaps the interpreter so the profile changes the real model input size
+  /// instead of only capping the source image.
+  Future<void> _syncBuiltInVariant(ResolutionProfile profile) async {
+    final model = _activeModel;
+    if (model == null || !model.isBuiltIn || _isLoading) return;
+    final want = InstalledModel.builtInVariantFor(profile.size);
+    if (want == _builtInSize) return;
+    _builtInSize = want;
+    await _loadModel(model);
+  }
+
   /// Runs detection on an image file.
   Future<List<DetectedObject>> detectObjects({
     required File imageFile,
@@ -79,6 +95,7 @@ class DetectionService extends ChangeNotifier {
     required Set<String> selectedLabels,
     bool filterBySelectedLabels = true,
   }) async {
+    await _syncBuiltInVariant(profile);
     // Snapshot the interpreter so a concurrent reload cannot null it under us.
     final interpreter = _interpreter;
     if (interpreter == null || _labels.isEmpty) {
@@ -136,6 +153,7 @@ class DetectionService extends ChangeNotifier {
     required Set<String> selectedLabels,
     bool filterBySelectedLabels = true,
   }) async {
+    await _syncBuiltInVariant(profile);
     final interpreter = _interpreter;
     if (interpreter == null || _labels.isEmpty) {
       return <DetectedObject>[];
@@ -192,41 +210,17 @@ class DetectionService extends ChangeNotifier {
       inputSize: modelInputSize,
     );
 
-    final resized = img.copyResize(
-      source,
-      width: letterbox.scaledWidth,
-      height: letterbox.scaledHeight,
-      interpolation: img.Interpolation.linear,
-    );
-
-    // Padded square canvas (YOLO letterbox standard: gray 114).
-    final processed = img.Image(width: modelInputSize, height: modelInputSize);
-    for (var py = 0; py < modelInputSize; py++) {
-      for (var px = 0; px < modelInputSize; px++) {
-        processed.setPixelRgba(px, py, 114, 114, 114, 255);
-      }
-    }
-    for (var py = 0; py < letterbox.scaledHeight; py++) {
-      for (var px = 0; px < letterbox.scaledWidth; px++) {
-        processed.setPixel(
-          letterbox.padX + px,
-          letterbox.padY + py,
-          resized.getPixel(px, py),
-        );
-      }
-    }
-
     final inputParams = inputTensor.params;
     final isInt8 = inputTensor.type == TensorType.int8;
 
-    // Step 1: Build the flat input tensor in a background isolate.
-    final rgbBytes = processed.getBytes(order: img.ChannelOrder.rgb);
+    // Step 1: resize + letterbox (gray 114) + quantize in one isolate pass.
     final inputBytes = await compute(
-      buildInputBytes,
-      InputBuildRequest(
-        rgbBytes: rgbBytes,
-        width: modelInputSize,
-        height: modelInputSize,
+      letterboxToInput,
+      LetterboxInputRequest(
+        rgbBytes: source.getBytes(order: img.ChannelOrder.rgb),
+        sourceWidth: source.width,
+        sourceHeight: source.height,
+        letterbox: letterbox,
         isInt8: isInt8,
         scale: inputParams.scale,
         zeroPoint: inputParams.zeroPoint,
@@ -390,7 +384,11 @@ class DetectionService extends ChangeNotifier {
     final filePath = model.filePath;
     final source = filePath != null
         ? ModelSource.file(filePath)
-        : ModelSource.asset(model.assetPath!);
+        : ModelSource.asset(
+            model.isBuiltIn
+                ? InstalledModel.builtInAssetFor(_builtInSize)
+                : model.assetPath!,
+          );
 
     final result = await createInterpreter(source);
     _activeDelegate = result.delegate;

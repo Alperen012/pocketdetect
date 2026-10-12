@@ -83,12 +83,14 @@ Android/iOS cihazda doğrulanabilir; birim ve widget testleri bunları taklit ed
 - Desteklenen model biçimi: girdi `[1, H, W, 3]`, çıktı `[1, 4 + sınıf, N]`
   (int8 veya float32), NMS modelin dışında yapılır.
 - Dışa aktarma: `tools/export_yolo26_tflite.py` Ultralytics ile modeli
-  `imgsz=832`, `nms=False` olarak dışa aktarır ve `assets/models/` altına kopyalar.
+  `imgsz=320/416/640/832`, `nms=False` olarak dışa aktarır ve `assets/models/`
+  altına `yolo26n_int8_<boyut>.tflite` adıyla kopyalar. Çözünürlük profili
+  (Hızlı/Dengeli/Kalite/Maks) gömülü modelin ilgili boyutunu seçer.
 
 ## Lisans
 
 Bu proje [GNU AGPL-3.0](LICENSE) ile lisanslanmıştır. Gömülü varsayılan model
-(`assets/models/yolo26n_int8.tflite`) Ultralytics YOLO26'dan türetilmiştir ve
+(`assets/models/yolo26n_int8_*.tflite`) Ultralytics YOLO26'dan türetilmiştir ve
 Ultralytics'in AGPL-3.0 lisansına tabidir; uygulamanın kaynağını açık tutmak bu
 koşulun bir parçasıdır.
 

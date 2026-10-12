@@ -28,10 +28,10 @@ flutter run --dart-define=MARKETPLACE=true --dart-define=SUPABASE_URL=https://<p
 Re-exporting the bundled model (requires Python with `ultralytics`; run from the repo root, because the script resolves paths from the current directory):
 
 ```bash
-python tools/export_yolo26_tflite.py   # writes assets/models/yolo26n_int8.tflite
+python tools/export_yolo26_tflite.py   # writes assets/models/yolo26n_int8_{320,416,640,832}.tflite
 ```
 
-It exports `yolo26n.pt` as INT8 TFLite at `imgsz=832` with `end2end=False, nms=False`. NMS is done in Dart, so the export must stay NMS-free.
+It exports `yolo26n.pt` as INT8 TFLite at `imgsz` 320/416/640/832 (one asset per `ResolutionProfile`; `DetectionService._syncBuiltInVariant` swaps the bundled interpreter when the profile changes, so the profile sets real model input size for the bundled model) with `end2end=False, nms=False`. NMS is done in Dart, so the export must stay NMS-free.
 
 ## Architecture
 

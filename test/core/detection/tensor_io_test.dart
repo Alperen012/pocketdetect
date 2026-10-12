@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:mobile_yolo/core/detection/letterbox.dart';
 import 'package:mobile_yolo/core/detection/tensor_io.dart';
 
 /// The nested-list builders the app used before the flat buffers, kept here
@@ -45,6 +46,59 @@ Uint8List sampleRgb(int w, int h) {
 }
 
 void main() {
+  group('letterboxToInput', () {
+    test('same-size source is copied unchanged, padding is gray 114', () {
+      // 4x2 source into a 4x4 input: 1 row of padding above and below.
+      const w = 4, h = 2;
+      final rgb = sampleRgb(w, h);
+      final lb = LetterboxParams.compute(
+        sourceWidth: w,
+        sourceHeight: h,
+        inputSize: 4,
+      );
+      final out = letterboxToInput(
+        LetterboxInputRequest(
+          rgbBytes: rgb,
+          sourceWidth: w,
+          sourceHeight: h,
+          letterbox: lb,
+          isInt8: false,
+          scale: 1,
+          zeroPoint: 0,
+        ),
+      );
+      final f = out.buffer.asFloat32List(out.offsetInBytes, 4 * 4 * 3);
+      expect(f.length, 48);
+      expect(f[0], closeTo(114 / 255, 1e-6)); // top padding
+      expect(f[47], closeTo(114 / 255, 1e-6)); // bottom padding
+      for (var i = 0; i < w * h * 3; i++) {
+        expect(f[lb.padY * 4 * 3 + i], closeTo(rgb[i] / 255, 1e-6));
+      }
+    });
+
+    test('int8 output has input size and quantized gray padding', () {
+      final lb = LetterboxParams.compute(
+        sourceWidth: 8,
+        sourceHeight: 4,
+        inputSize: 4,
+      );
+      final out = letterboxToInput(
+        LetterboxInputRequest(
+          rgbBytes: Uint8List(8 * 4 * 3),
+          sourceWidth: 8,
+          sourceHeight: 4,
+          letterbox: lb,
+          isInt8: true,
+          scale: 1 / 255,
+          zeroPoint: -128,
+        ),
+      );
+      final q = Int8List.sublistView(out);
+      expect(q.length, 48);
+      expect(q[0], 114 - 128);
+    });
+  });
+
   group('buildInputBytes', () {
     test('int8 matches the legacy nested tensor, in range', () {
       const w = 5, h = 4;

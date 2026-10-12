@@ -1,37 +1,37 @@
+"""Exports yolo26n.pt as NMS-free INT8 TFLite, one file per input size.
+
+Run from the repo root (paths resolve from the current directory):
+
+    python tools/export_yolo26_tflite.py            # 320 416 640 832
+    python tools/export_yolo26_tflite.py 640        # just one size
+
+Writes assets/models/yolo26n_int8_<size>.tflite. NMS is done in Dart, so the
+export must stay NMS-free (end2end=False, nms=False).
+"""
+
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 from ultralytics import YOLO
 
 MODEL_NAME = "yolo26n.pt"
-EXPORT_DIR = Path.cwd() / "runs" / "export"
+DEFAULT_SIZES = (320, 416, 640, 832)
 SAVED_MODEL_DIR = Path.cwd() / "yolo26n_saved_model"
-TARGET = Path.cwd() / "assets" / "models" / "yolo26n_int8.tflite"
+OUT_DIR = Path.cwd() / "assets" / "models"
 
 
-def find_latest_tflite() -> Path | None:
-    preferred = SAVED_MODEL_DIR / "yolo26n_int8.tflite"
-    if preferred.exists():
-        return preferred
+def export(size: int) -> Path:
+    produced = SAVED_MODEL_DIR / "yolo26n_int8.tflite"
+    # Remove the previous size's output so a failed export cannot be mistaken
+    # for a fresh one.
+    produced.unlink(missing_ok=True)
 
-    if EXPORT_DIR.exists():
-        candidates = sorted(EXPORT_DIR.rglob("*.tflite"), key=lambda p: p.stat().st_mtime)
-        if candidates:
-            return candidates[-1]
-
-    fallback = sorted(Path.cwd().rglob("*.tflite"), key=lambda p: p.stat().st_mtime)
-    if fallback:
-        return fallback[-1]
-    return None
-
-
-def main() -> None:
-    model = YOLO(MODEL_NAME)
-    model.export(
+    YOLO(MODEL_NAME).export(
         format="tflite",
-        imgsz=832,
+        imgsz=size,
         int8=True,
         data="coco8.yaml",
         batch=1,
@@ -40,13 +40,19 @@ def main() -> None:
         nms=False,
     )
 
-    latest = find_latest_tflite()
-    if latest is None:
-        raise RuntimeError("TFLite export output not found.")
+    if not produced.exists():
+        raise RuntimeError(f"TFLite export output not found for imgsz={size}.")
 
-    TARGET.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(latest, TARGET)
-    print(f"Saved: {TARGET}")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    target = OUT_DIR / f"yolo26n_int8_{size}.tflite"
+    shutil.copyfile(produced, target)
+    return target
+
+
+def main() -> None:
+    sizes = tuple(int(a) for a in sys.argv[1:]) or DEFAULT_SIZES
+    for size in sizes:
+        print(f"Saved: {export(size)}")
 
 
 if __name__ == "__main__":

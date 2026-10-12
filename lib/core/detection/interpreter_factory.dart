@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:tflite_flutter/tflite_flutter.dart';
 
+/// CPU threads for the XNNPACK path (TFLite defaults to 1).
+final int _cpuThreads = Platform.numberOfProcessors.clamp(2, 4).toInt();
+
 /// Hardware path a TFLite interpreter runs on.
 enum DelegateKind { nnapi, gpu, cpu }
 
@@ -13,9 +16,11 @@ enum AcceleratorPreference { auto, cpu, gpu, nnapi }
 /// unsupported on the device.
 List<DelegateKind> delegateAttemptOrder(AcceleratorPreference preference) {
   return switch (preference) {
+    // NNAPI is last among accelerators: on many devices it silently runs int8
+    // models on a slow reference CPU path, and it is deprecated since Android 15.
     AcceleratorPreference.auto => const <DelegateKind>[
-      DelegateKind.nnapi,
       DelegateKind.gpu,
+      DelegateKind.nnapi,
       DelegateKind.cpu,
     ],
     AcceleratorPreference.cpu => const <DelegateKind>[DelegateKind.cpu],
@@ -66,7 +71,7 @@ Future<InterpreterLoadResult> createInterpreter(
   for (final kind in delegateAttemptOrder(preference)) {
     GpuDelegateV2? gpu;
     try {
-      final options = InterpreterOptions();
+      final options = InterpreterOptions()..threads = _cpuThreads;
       switch (kind) {
         case DelegateKind.nnapi:
           options.useNnApiForAndroid = true;
