@@ -63,7 +63,13 @@ Future<void> main() async {
         },
       );
       final detectionService = DetectionService();
+      await detectionService.setAccelerator(
+        settingsController.settings.accelerator,
+      );
       await detectionService.initialize(model: modelLibrary.activeModel);
+      settingsController.addListener(() {
+        detectionService.setAccelerator(settingsController.settings.accelerator);
+      });
 
       // Swap the loaded model whenever the active model changes (import, delete,
       // activate), so a bad or removed model never lingers until the next run.

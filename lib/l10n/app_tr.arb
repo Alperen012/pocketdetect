@@ -83,6 +83,8 @@
   "maxDetections": "Maks. Tespit",
   "perFrame": "Tek kare başına",
   "sectionProcessingResolution": "İŞLEME ÇÖZÜNÜRLÜĞÜ",
+  "sectionAccelerator": "DONANIM HIZLANDIRICI",
+  "acceleratorDesc": "Otomatik önce NNAPI, sonra GPU, sonra CPU dener. Sonuçlar beklenenden kötüyse CPU'yu dene: en yavaşıdır ama doğruluk için referanstır. Desteklenmeyen seçim CPU'ya düşer.",
   "resetToDefaults": "Varsayılana Sıfırla",
   "pleaseSelectTfliteFile": "Lütfen bir .tflite dosyası seçin.",
   "customModelSelected": "Özel model seçildi.",

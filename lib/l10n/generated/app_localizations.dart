@@ -596,6 +596,18 @@ abstract class AppLocalizations {
   /// **'PROCESSING RESOLUTION'**
   String get sectionProcessingResolution;
 
+  /// No description provided for @sectionAccelerator.
+  ///
+  /// In en, this message translates to:
+  /// **'HARDWARE ACCELERATOR'**
+  String get sectionAccelerator;
+
+  /// No description provided for @acceleratorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto tries NNAPI, then GPU, then CPU. If results look worse than expected, try CPU: it is the slowest but the reference for accuracy. An unsupported choice falls back to CPU.'**
+  String get acceleratorDesc;
+
   /// No description provided for @resetToDefaults.
   ///
   /// In en, this message translates to:

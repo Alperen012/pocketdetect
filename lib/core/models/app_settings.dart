@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../detection/interpreter_factory.dart' show AcceleratorPreference;
 import 'resolution_profile.dart';
 
 /// Detection tuning and UI flags. Which model runs is not a setting; it is
@@ -14,6 +15,7 @@ class AppSettings {
     required this.maxDetections,
     required this.lowMemoryWarningSeen,
     this.onboardingSeen = false,
+    this.accelerator = AcceleratorPreference.auto,
   });
 
   final ResolutionProfile resolutionProfile;
@@ -26,6 +28,10 @@ class AppSettings {
   /// Whether the first-run introduction has been completed.
   final bool onboardingSeen;
 
+  /// Which hardware runs inference. [AcceleratorPreference.auto] tries NNAPI,
+  /// then GPU, then CPU.
+  final AcceleratorPreference accelerator;
+
   AppSettings copyWith({
     ResolutionProfile? resolutionProfile,
     double? confidenceThreshold,
@@ -34,6 +40,7 @@ class AppSettings {
     int? maxDetections,
     bool? lowMemoryWarningSeen,
     bool? onboardingSeen,
+    AcceleratorPreference? accelerator,
   }) {
     return AppSettings(
       resolutionProfile: resolutionProfile ?? this.resolutionProfile,
@@ -43,6 +50,7 @@ class AppSettings {
       maxDetections: maxDetections ?? this.maxDetections,
       lowMemoryWarningSeen: lowMemoryWarningSeen ?? this.lowMemoryWarningSeen,
       onboardingSeen: onboardingSeen ?? this.onboardingSeen,
+      accelerator: accelerator ?? this.accelerator,
     );
   }
 

@@ -196,6 +196,8 @@
   "maxDetections": "Max Detections",
   "perFrame": "Per frame",
   "sectionProcessingResolution": "PROCESSING RESOLUTION",
+  "sectionAccelerator": "HARDWARE ACCELERATOR",
+  "acceleratorDesc": "Auto tries NNAPI, then GPU, then CPU. If results look worse than expected, try CPU: it is the slowest but the reference for accuracy. An unsupported choice falls back to CPU.",
   "resetToDefaults": "Reset to Defaults",
   "pleaseSelectTfliteFile": "Please select a .tflite file.",
   "customModelSelected": "Custom model selected.",

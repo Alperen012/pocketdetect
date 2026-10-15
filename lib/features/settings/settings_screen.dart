@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
+import '../../core/detection/interpreter_factory.dart'
+    show AcceleratorPreference;
 import '../../core/models/resolution_profile.dart';
 import '../../core/services/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
@@ -182,6 +184,58 @@ class SettingsScreen extends StatelessWidget {
                       controller.updateResolution(value);
                     }
                   },
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.sectionAccelerator,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    DropdownButtonFormField<AcceleratorPreference>(
+                      initialValue: settings.accelerator,
+                      items: AcceleratorPreference.values
+                          .map(
+                            (a) => DropdownMenuItem<AcceleratorPreference>(
+                              value: a,
+                              child: Text(switch (a) {
+                                AcceleratorPreference.auto =>
+                                  l10n.benchmarkAccelAuto,
+                                AcceleratorPreference.cpu =>
+                                  l10n.benchmarkAccelCpu,
+                                AcceleratorPreference.gpu =>
+                                  l10n.benchmarkAccelGpu,
+                                AcceleratorPreference.nnapi =>
+                                  l10n.benchmarkAccelNnapi,
+                              }),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          controller.updateAccelerator(value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.acceleratorDesc,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

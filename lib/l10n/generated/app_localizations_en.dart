@@ -297,6 +297,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionProcessingResolution => 'PROCESSING RESOLUTION';
 
   @override
+  String get sectionAccelerator => 'HARDWARE ACCELERATOR';
+
+  @override
+  String get acceleratorDesc =>
+      'Auto tries NNAPI, then GPU, then CPU. If results look worse than expected, try CPU: it is the slowest but the reference for accuracy. An unsupported choice falls back to CPU.';
+
+  @override
   String get resetToDefaults => 'Reset to Defaults';
 
   @override

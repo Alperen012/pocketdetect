@@ -296,6 +296,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sectionProcessingResolution => 'İŞLEME ÇÖZÜNÜRLÜĞÜ';
 
   @override
+  String get sectionAccelerator => 'DONANIM HIZLANDIRICI';
+
+  @override
+  String get acceleratorDesc =>
+      'Otomatik önce NNAPI, sonra GPU, sonra CPU dener. Sonuçlar beklenenden kötüyse CPU\'yu dene: en yavaşıdır ama doğruluk için referanstır. Desteklenmeyen seçim CPU\'ya düşer.';
+
+  @override
   String get resetToDefaults => 'Varsayılana Sıfırla';
 
   @override

@@ -68,6 +68,23 @@ class DetectionService extends ChangeNotifier {
     await _loadModel(model);
   }
 
+  AcceleratorPreference _accelerator = AcceleratorPreference.auto;
+
+  /// Switches the hardware path. Reloads the active model when it changes.
+  Future<void> setAccelerator(AcceleratorPreference value) async {
+    if (value == _accelerator) return;
+    _accelerator = value;
+    final model = _activeModel;
+    if (model == null) return;
+    if (_isLoading) {
+      _reloadAfterLoad = true;
+      return;
+    }
+    await _loadModel(model);
+  }
+
+  bool _reloadAfterLoad = false;
+
   /// Input size of the bundled-model variant that is (or will be) loaded.
   int _builtInSize = InstalledModel.builtInDefaultSize;
 
@@ -319,6 +336,10 @@ class DetectionService extends ChangeNotifier {
       if (pending != null) {
         _pendingModel = null;
         await reloadIfNeeded(pending);
+      } else if (_reloadAfterLoad && _activeModel != null) {
+        // The accelerator changed mid-load: load again with the new one.
+        _reloadAfterLoad = false;
+        await _loadModel(_activeModel!);
       }
     }
   }
@@ -390,7 +411,7 @@ class DetectionService extends ChangeNotifier {
                 : model.assetPath!,
           );
 
-    final result = await createInterpreter(source);
+    final result = await createInterpreter(source, preference: _accelerator);
     _activeDelegate = result.delegate;
     _delegateFailures = result.failures;
     return result.interpreter;

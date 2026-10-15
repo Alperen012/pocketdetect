@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mobile_yolo/core/detection/interpreter_factory.dart'
+    show AcceleratorPreference;
 import 'package:mobile_yolo/core/models/resolution_profile.dart';
 import 'package:mobile_yolo/core/services/settings_controller.dart';
 
@@ -22,6 +24,19 @@ void main() {
       expect(s.iouThreshold, 0.45);
       expect(s.useNms, true);
       expect(s.maxDetections, 100);
+    });
+
+    test('accelerator defaults to auto and survives a restart', () {
+      expect(controller.settings.accelerator, AcceleratorPreference.auto);
+
+      controller.updateAccelerator(AcceleratorPreference.cpu);
+
+      expect(
+        SettingsController(prefs).settings.accelerator,
+        AcceleratorPreference.cpu,
+      );
+      controller.resetToDefaults();
+      expect(controller.settings.accelerator, AcceleratorPreference.auto);
     });
 
     test('updateConfidence() changes threshold and notifies', () {

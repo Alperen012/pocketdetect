@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../detection/interpreter_factory.dart' show AcceleratorPreference;
 import '../models/app_settings.dart';
 import '../models/category_group.dart';
 import '../models/resolution_profile.dart';
@@ -23,6 +24,7 @@ class SettingsController extends ChangeNotifier {
   static const String _keyLowMemoryWarningSeen = 'low_memory_warning_seen';
   static const String _keySelectedLabels = 'selected_labels';
   static const String _keyOnboardingSeen = 'onboarding_seen';
+  static const String _keyAccelerator = 'accelerator';
 
   AppSettings get settings => _settings;
   Set<String> get selectedLabels => _selectedLabels;
@@ -65,6 +67,12 @@ class SettingsController extends ChangeNotifier {
   void updateResolution(ResolutionProfile profile) {
     _settings = _settings.copyWith(resolutionProfile: profile);
     _prefs.setString(_keyResolution, profile.id);
+    notifyListeners();
+  }
+
+  void updateAccelerator(AcceleratorPreference value) {
+    _settings = _settings.copyWith(accelerator: value);
+    _prefs.setString(_keyAccelerator, value.name);
     notifyListeners();
   }
 
@@ -130,6 +138,7 @@ class SettingsController extends ChangeNotifier {
     _prefs.setDouble(_keyIou, _settings.iouThreshold);
     _prefs.setBool(_keyUseNms, _settings.useNms);
     _prefs.setInt(_keyMaxDetections, _settings.maxDetections);
+    _prefs.setString(_keyAccelerator, _settings.accelerator.name);
     _prefs.setStringList(_keySelectedLabels, _selectedLabels.toList());
     _prefs.setBool(_keyLowMemoryWarningSeen, _settings.lowMemoryWarningSeen);
     notifyListeners();
@@ -150,6 +159,10 @@ class SettingsController extends ChangeNotifier {
           AppSettings.defaults.maxDetections,
       lowMemoryWarningSeen: _prefs.getBool(_keyLowMemoryWarningSeen) ?? false,
       onboardingSeen: _prefs.getBool(_keyOnboardingSeen) ?? false,
+      accelerator: AcceleratorPreference.values.firstWhere(
+        (a) => a.name == _prefs.getString(_keyAccelerator),
+        orElse: () => AcceleratorPreference.auto,
+      ),
     );
   }
 
