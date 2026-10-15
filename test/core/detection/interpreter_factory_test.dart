@@ -4,10 +4,10 @@ import 'package:mobile_yolo/core/detection/interpreter_factory.dart';
 
 void main() {
   group('delegateAttemptOrder', () {
-    test('auto tries GPU, then NNAPI, then CPU', () {
+    test('auto tries NNAPI, then GPU, then CPU', () {
       expect(delegateAttemptOrder(AcceleratorPreference.auto), <DelegateKind>[
-        DelegateKind.gpu,
         DelegateKind.nnapi,
+        DelegateKind.gpu,
         DelegateKind.cpu,
       ]);
     });

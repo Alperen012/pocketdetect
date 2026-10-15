@@ -16,11 +16,11 @@ enum AcceleratorPreference { auto, cpu, gpu, nnapi }
 /// unsupported on the device.
 List<DelegateKind> delegateAttemptOrder(AcceleratorPreference preference) {
   return switch (preference) {
-    // NNAPI is last among accelerators: on many devices it silently runs int8
-    // models on a slow reference CPU path, and it is deprecated since Android 15.
+    // GPU is not first: its fp16 math can shift int8-quantized YOLO outputs
+    // and cost accuracy. Users can still pick GPU explicitly in settings.
     AcceleratorPreference.auto => const <DelegateKind>[
-      DelegateKind.gpu,
       DelegateKind.nnapi,
+      DelegateKind.gpu,
       DelegateKind.cpu,
     ],
     AcceleratorPreference.cpu => const <DelegateKind>[DelegateKind.cpu],
